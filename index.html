@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banker's Algorithm Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-field input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .matrices-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .matrix-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .matrix-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        td {
+            background: white;
+        }
+
+        td input {
+            width: 60px;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        td input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .safe-sequence {
+            background: #d4edda;
+            border-left-color: #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #155724;
+        }
+
+        .unsafe-sequence {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #721c24;
+        }
+
+        .request-result {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #0c5460;
+        }
+
+        .granted {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .denied {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .steps-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .steps-table th,
+        .steps-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .steps-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #0c3d66;
+            font-size: 0.95em;
+        }
+
+        .demo-btn {
+            background: #28a745;
+            margin-top: 15px;
+        }
+
+        .demo-btn:hover {
+            background: #218838;
+        }
+
+        .request-input-section {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .state-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .state-display h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .state-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .state-item {
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .state-item strong {
+            color: #667eea;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 Banker's Algorithm Simulator</h1>
+            <p>Deadlock Avoidance System - Interactive Simulation</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Mode Selection -->
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="switchMode('safety')">Safety Algorithm</button>
+                <button class="mode-btn" onclick="switchMode('request')">Resource Request Algorithm</button>
+            </div>
+
+            <!-- SAFETY ALGORITHM MODE -->
+            <div id="safety" class="section active">
+                <div class="info-box">
+                    <strong>Safety Algorithm:</strong> Determines if the system is in a safe state. A safe state means there exists a sequence of processes that can complete without deadlock.
+                </div>
+
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="form-field">
+                            <label for="safetyProcesses">Number of Processes:</label>
+                            <input type="number" id="safetyProcesses" min="1" max="10" value="3" onchange="updateSafetyMatrices()">
+                            <span class="validation-error" id="safetyProcessesError"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="safetyResources">Number of Resource Types:</label>
+                            <input type="number" id="safetyResources" min="1" max="5" value="3" onchange="updateSafetyMatrices()">
+                            <span class="validation-error" id="safetyResourcesError"></span>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="loadSafetyDemo()">Load Demo Data</button>
+                        <button class="btn btn-secondary" onclick="clearSafetyInputs()">Clear All</button>
+                    </div>
+                </div>
+
+                <div class="matrices-container" id="safetyMatricesContainer">
+                    <!-- Dynamic matrices will be inserted here -->
+                </div>
+
+                <button class="btn" onclick="runSafetyAlgorithm()">Analyze Safety</button>
+
+                <div class="results" id="safetyResults">
+                    <h3>Results</h3>
+                    <div id="safetyResultContent"></div>
+                </div>
+            </div>
+
+            <!-- RESOURCE REQUEST MODE -->
+            <div id="request" class="section">
+                <div class="info-box">
+                    <strong>Resource Request Algorithm:</strong> Simulates a process requesting resources. The system checks if the request is safe before granting it.
+                </div>
+
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="form-field">
+                            <label for="requestProcesses">Number of Processes:</label>
+                            <input type="number" id="requestProcesses" min="1" max="10" value="3" onchange="updateRequestMatrices()">
+                            <span class="validation-error" id="requestProcessesError"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="requestResources">Number of Resource Types:</label>
+                            <input type="number" id="requestResources" min="1" max="5" value="3" onchange="updateRequestMatrices()">
+                            <span class="validation-error" id="requestResourcesError"></span>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="loadRequestDemo()">Load Demo Data</button>
+                        <button class="btn btn-secondary" onclick="clearRequestInputs()">Clear All</button>
+                    </div>
+                </div>
+
+                <div class="matrices-container" id="requestMatricesContainer">
+                    <!-- Dynamic matrices will be inserted here -->
+                </div>
+
+                <div class="input-group request-input-section" style="border-left: 4px solid #ffc107;">
+                    <h3>Resource Request</h3>
+                    <div class="input-row">
+                        <div class="form-field">
+                            <label for="requestProcessId">Process ID (0-based):</label>
+                            <input type="number" id="requestProcessId" min="0" value="0">
+                            <span class="validation-error" id="requestProcessIdError"></span>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label>Request Vector:</label>
+                        <div id="requestVectorInputs"></div>
+                        <span class="validation-error" id="requestVectorError"></span>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="runResourceRequest()">Process Request</button>
+
+                <div class="results" id="requestResults">
+                    <h3>Results</h3>
+                    <div id="requestResultContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== BANKER'S ALGORITHM IMPLEMENTATION ==========
+
+        class BankersAlgorithm {
+            constructor(processes, resources, allocation, maximum, available) {
+                this.processes = processes;
+                this.resources = resources;
+                this.allocation = JSON.parse(JSON.stringify(allocation)); // Deep copy
+                this.maximum = JSON.parse(JSON.stringify(maximum));
+                this.available = JSON.parse(JSON.stringify(available));
+                this.need = this.calculateNeed();
+            }
+
+            calculateNeed() {
+                return this.maximum.map((max, i) =>
+                    max.map((m, j) => m - this.allocation[i][j])
+                );
+            }
+
+            isSafe() {
+                const n = this.processes;
+                const m = this.resources;
+                const work = JSON.parse(JSON.stringify(this.available));
+                const finish = new Array(n).fill(false);
+                const safeSequence = [];
+
+                for (let i = 0; i < n; i++) {
+                    let found = false;
+
+                    for (let p = 0; p < n; p++) {
+                        if (!finish[p]) {
+                            let canAllocate = true;
+                            for (let j = 0; j < m; j++) {
+                                if (this.need[p][j] > work[j]) {
+                                    canAllocate = false;
+                                    break;
+                                }
+                            }
+
+                            if (canAllocate) {
+                                for (let j = 0; j < m; j++) {
+                                    work[j] += this.allocation[p][j];
+                                }
+                                safeSequence.push(p);
+                                finish[p] = true;
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!found) {
+                        return { safe: false, sequence: [] };
+                    }
+                }
+
+                return { safe: true, sequence: safeSequence };
+            }
+
+            canAllocateRequest(processId, request) {
+                // Check if request <= need
+                for (let j = 0; j < this.resources; j++) {
+                    if (request[j] > this.need[processId][j]) {
+                        return { can: false, reason: 'Request exceeds process need' };
+                    }
+                }
+
+                // Check if request <= available
+                for (let j = 0; j < this.resources; j++) {
+                    if (request[j] > this.available[j]) {
+                        return { can: false, reason: 'Request exceeds available resources' };
+                    }
+                }
+
+                // Simulate allocation
+                const tempAllocate = JSON.parse(JSON.stringify(this.allocation));
+                const tempAvail = JSON.parse(JSON.stringify(this.available));
+
+                for (let j = 0; j < this.resources; j++) {
+                    tempAllocate[processId][j] += request[j];
+                    tempAvail[j] -= request[j];
+                }
+
+                // Check if still safe
+                const tempAlgo = new BankersAlgorithm(
+                    this.processes,
+                    this.resources,
+                    tempAllocate,
+                    this.maximum,
+                    tempAvail
+                );
+
+                if (tempAlgo.isSafe().safe) {
+                    return { can: true, reason: 'Request can be safely granted' };
+                } else {
+                    return { can: false, reason: 'Request would lead to unsafe state' };
+                }
+            }
+        }
+
+        // ========== UI FUNCTIONS ==========
+
+        function switchMode(mode) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(mode).classList.add('active');
+
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updateSafetyMatrices() {
+            clearValidation();
+            const processes = parseInt(document.getElementById('safetyProcesses').value) || 0;
+            const resources = parseInt(document.getElementById('safetyResources').value) || 0;
+
+            if (processes < 1 || processes > 10 || resources < 1 || resources > 5) {
+                showValidationError('safetyProcessesError', 'Processes: 1-10, Resources: 1-5');
+                return;
+            }
+
+            generateSafetyMatrices(processes, resources);
+        }
+
+        function updateRequestMatrices() {
+            clearValidation();
+            const processes = parseInt(document.getElementById('requestProcesses').value) || 0;
+            const resources = parseInt(document.getElementById('requestResources').value) || 0;
+
+            if (processes < 1 || processes > 10 || resources < 1 || resources > 5) {
+                showValidationError('requestProcessesError', 'Processes: 1-10, Resources: 1-5');
+                return;
+            }
+
+            generateRequestMatrices(processes, resources);
+        }
+
+        function generateSafetyMatrices(processes, resources) {
+            const container = document.getElementById('safetyMatricesContainer');
+            container.innerHTML = `
+                <div class="matrix-section">
+                    <h3>Allocation Matrix</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="safetyAllocationTable"></tbody>
+                    </table>
+                </div>
+                <div class="matrix-section">
+                    <h3>Maximum Matrix</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="safetyMaximumTable"></tbody>
+                    </table>
+                </div>
+                <div class="matrix-section">
+                    <h3>Available Resources</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="safetyAvailableTable"></tbody>
+                    </table>
+                </div>
+            `;
+
+            // Allocation
+            const allocTable = document.getElementById('safetyAllocationTable');
+            for (let i = 0; i < processes; i++) {
+                const row = allocTable.insertRow();
+                row.insertCell().textContent = `P${i}`;
+                for (let j = 0; j < resources; j++) {
+                    const cell = row.insertCell();
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.max = '10';
+                    input.value = '0';
+                    input.id = `safeAlloc_${i}_${j}`;
+                    cell.appendChild(input);
+                }
+            }
+
+            // Maximum
+            const maxTable = document.getElementById('safetyMaximumTable');
+            for (let i = 0; i < processes; i++) {
+                const row = maxTable.insertRow();
+                row.insertCell().textContent = `P${i}`;
+                for (let j = 0; j < resources; j++) {
+                    const cell = row.insertCell();
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.max = '10';
+                    input.value = '5';
+                    input.id = `safeMax_${i}_${j}`;
+                    cell.appendChild(input);
+                }
+            }
+
+            // Available
+            const availTable = document.getElementById('safetyAvailableTable');
+            const availRow = availTable.insertRow();
+            for (let j = 0; j < resources; j++) {
+                const cell = availRow.insertCell();
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = '0';
+                input.max = '10';
+                input.value = '10';
+                input.id = `safeAvail_${j}`;
+                cell.appendChild(input);
+            }
+        }
+
+        function generateRequestMatrices(processes, resources) {
+            const container = document.getElementById('requestMatricesContainer');
+            container.innerHTML = `
+                <div class="matrix-section">
+                    <h3>Allocation Matrix</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="requestAllocationTable"></tbody>
+                    </table>
+                </div>
+                <div class="matrix-section">
+                    <h3>Maximum Matrix</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="requestMaximumTable"></tbody>
+                    </table>
+                </div>
+                <div class="matrix-section">
+                    <h3>Available Resources</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                ${Array.from({length: resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody id="requestAvailableTable"></tbody>
+                    </table>
+                </div>
+            `;
+
+            // Allocation
+            const allocTable = document.getElementById('requestAllocationTable');
+            for (let i = 0; i < processes; i++) {
+                const row = allocTable.insertRow();
+                row.insertCell().textContent = `P${i}`;
+                for (let j = 0; j < resources; j++) {
+                    const cell = row.insertCell();
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.max = '10';
+                    input.value = '0';
+                    input.id = `reqAlloc_${i}_${j}`;
+                    cell.appendChild(input);
+                }
+            }
+
+            // Maximum
+            const maxTable = document.getElementById('requestMaximumTable');
+            for (let i = 0; i < processes; i++) {
+                const row = maxTable.insertRow();
+                row.insertCell().textContent = `P${i}`;
+                for (let j = 0; j < resources; j++) {
+                    const cell = row.insertCell();
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.max = '10';
+                    input.value = '5';
+                    input.id = `reqMax_${i}_${j}`;
+                    cell.appendChild(input);
+                }
+            }
+
+            // Available
+            const availTable = document.getElementById('requestAvailableTable');
+            const availRow = availTable.insertRow();
+            for (let j = 0; j < resources; j++) {
+                const cell = availRow.insertCell();
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = '0';
+                input.max = '10';
+                input.value = '10';
+                input.id = `reqAvail_${j}`;
+                cell.appendChild(input);
+            }
+
+            generateRequestVectorInputs(resources);
+        }
+
+        function generateRequestVectorInputs(resources) {
+            const container = document.getElementById('requestVectorInputs');
+            container.innerHTML = '';
+            const row = document.createElement('div');
+            row.style.display = 'grid';
+            row.style.gridTemplateColumns = `repeat(${resources}, 1fr)`;
+            row.style.gap = '10px';
+
+            for (let j = 0; j < resources; j++) {
+                const field = document.createElement('div');
+                field.className = 'form-field';
+                field.innerHTML = `
+                    <label>R${j}:</label>
+                    <input type="number" min="0" max="10" value="0" id="requestVec_${j}">
+                `;
+                row.appendChild(field);
+            }
+            container.appendChild(row);
+        }
+
+        function loadSafetyDemo() {
+            const processes = parseInt(document.getElementById('safetyProcesses').value);
+            const resources = parseInt(document.getElementById('safetyResources').value);
+
+            const demoData = {
+                allocation: [[0, 1, 0], [2, 0, 0], [3, 0, 3]].slice(0, processes).map(row => row.slice(0, resources)),
+                maximum: [[7, 5, 3], [3, 2, 2], [9, 0, 2]].slice(0, processes).map(row => row.slice(0, resources)),
+                available: [3, 3, 2].slice(0, resources)
+            };
+
+            document.querySelectorAll('[id^="safeAlloc_"]').forEach(input => {
+                const parts = input.id.match(/(\d+)_(\d+)/);
+                input.value = demoData.allocation[parts[1]][parts[2]];
+            });
+
+            document.querySelectorAll('[id^="safeMax_"]').forEach(input => {
+                const parts = input.id.match(/(\d+)_(\d+)/);
+                input.value = demoData.maximum[parts[1]][parts[2]];
+            });
+
+            document.querySelectorAll('[id^="safeAvail_"]').forEach(input => {
+                const index = input.id.match(/(\d+)/)[1];
+                input.value = demoData.available[index];
+            });
+        }
+
+        function loadRequestDemo() {
+            const processes = parseInt(document.getElementById('requestProcesses').value);
+            const resources = parseInt(document.getElementById('requestResources').value);
+
+            const demoData = {
+                allocation: [[0, 1, 0], [2, 0, 0], [3, 0, 3]].slice(0, processes).map(row => row.slice(0, resources)),
+                maximum: [[7, 5, 3], [3, 2, 2], [9, 0, 2]].slice(0, processes).map(row => row.slice(0, resources)),
+                available: [3, 3, 2].slice(0, resources),
+                request: [1, 0, 0].slice(0, resources),
+                processId: 0
+            };
+
+            document.querySelectorAll('[id^="reqAlloc_"]').forEach(input => {
+                const parts = input.id.match(/(\d+)_(\d+)/);
+                input.value = demoData.allocation[parts[1]][parts[2]];
+            });
+
+            document.querySelectorAll('[id^="reqMax_"]').forEach(input => {
+                const parts = input.id.match(/(\d+)_(\d+)/);
+                input.value = demoData.maximum[parts[1]][parts[2]];
+            });
+
+            document.querySelectorAll('[id^="reqAvail_"]').forEach(input => {
+                const index = input.id.match(/(\d+)/)[1];
+                input.value = demoData.available[index];
+            });
+
+            document.getElementById('requestProcessId').value = demoData.processId;
+
+            document.querySelectorAll('[id^="requestVec_"]').forEach(input => {
+                const index = input.id.match(/(\d+)/)[1];
+                input.value = demoData.request[index];
+            });
+        }
+
+        function clearValidation() {
+            document.querySelectorAll('.validation-error').forEach(el => el.textContent = '');
+        }
+
+        function showValidationError(elementId, message) {
+            document.getElementById(elementId).textContent = message;
+        }
+
+        function clearSafetyInputs() {
+            document.getElementById('safetyProcesses').value = '3';
+            document.getElementById('safetyResources').value = '3';
+            document.getElementById('safetyResults').classList.remove('show');
+            updateSafetyMatrices();
+        }
+
+        function clearRequestInputs() {
+            document.getElementById('requestProcesses').value = '3';
+            document.getElementById('requestResources').value = '3';
+            document.getElementById('requestResults').classList.remove('show');
+            updateRequestMatrices();
+        }
+
+        function readSafetyMatrices() {
+            const processes = parseInt(document.getElementById('safetyProcesses').value);
+            const resources = parseInt(document.getElementById('safetyResources').value);
+
+            const allocation = [];
+            const maximum = [];
+
+            for (let i = 0; i < processes; i++) {
+                const allocRow = [];
+                const maxRow = [];
+                for (let j = 0; j < resources; j++) {
+                    allocRow.push(parseInt(document.getElementById(`safeAlloc_${i}_${j}`).value) || 0);
+                    maxRow.push(parseInt(document.getElementById(`safeMax_${i}_${j}`).value) || 0);
+                }
+                allocation.push(allocRow);
+                maximum.push(maxRow);
+            }
+
+            const available = [];
+            for (let j = 0; j < resources; j++) {
+                available.push(parseInt(document.getElementById(`safeAvail_${j}`).value) || 0);
+            }
+
+            return { processes, resources, allocation, maximum, available };
+        }
+
+        function readRequestMatrices() {
+            const processes = parseInt(document.getElementById('requestProcesses').value);
+            const resources = parseInt(document.getElementById('requestResources').value);
+
+            const allocation = [];
+            const maximum = [];
+
+            for (let i = 0; i < processes; i++) {
+                const allocRow = [];
+                const maxRow = [];
+                for (let j = 0; j < resources; j++) {
+                    allocRow.push(parseInt(document.getElementById(`reqAlloc_${i}_${j}`).value) || 0);
+                    maxRow.push(parseInt(document.getElementById(`reqMax_${i}_${j}`).value) || 0);
+                }
+                allocation.push(allocRow);
+                maximum.push(maxRow);
+            }
+
+            const available = [];
+            for (let j = 0; j < resources; j++) {
+                available.push(parseInt(document.getElementById(`reqAvail_${j}`).value) || 0);
+            }
+
+            const request = [];
+            for (let j = 0; j < resources; j++) {
+                request.push(parseInt(document.getElementById(`requestVec_${j}`).value) || 0);
+            }
+
+            const processId = parseInt(document.getElementById('requestProcessId').value) || 0;
+
+            return { processes, resources, allocation, maximum, available, request, processId };
+        }
+
+        function runSafetyAlgorithm() {
+            clearValidation();
+            const data = readSafetyMatrices();
+
+            // Validation
+            if (data.processes < 1 || data.resources < 1) {
+                showValidationError('safetyProcessesError', 'Invalid process or resource count');
+                return;
+            }
+
+            // Validate data values
+            for (let i = 0; i < data.allocation.length; i++) {
+                for (let j = 0; j < data.allocation[i].length; j++) {
+                    if (data.allocation[i][j] > data.maximum[i][j]) {
+                        showValidationError('safetyProcessesError', `Allocation cannot exceed Maximum (P${i}, R${j})`);
+                        return;
+                    }
+                }
+            }
+
+            const algo = new BankersAlgorithm(
+                data.processes,
+                data.resources,
+                data.allocation,
+                data.maximum,
+                data.available
+            );
+
+            const result = algo.isSafe();
+            const needMatrix = algo.need;
+
+            let resultHTML = `
+                <div class="result-card">
+                    <h4>Need Matrix (Max - Allocation)</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                ${Array.from({length: data.resources}, (_, i) => `<th>R${i}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            for (let i = 0; i < data.processes; i++) {
+                resultHTML += `<tr><td>P${i}</td>`;
+                for (let j = 0; j < data.resources; j++) {
+                    resultHTML += `<td>${needMatrix[i][j]}</td>`;
+                }
+                resultHTML += `</tr>`;
+            }
+
+            resultHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            if (result.safe) {
+                resultHTML += `
+                    <div class="safe-sequence">
+                        ✓ System is SAFE
+                    </div>
+                    <div class="result-card">
+                        <h4>Safe Sequence</h4>
+                        <p style="font-size: 1.3em; color: #28a745;">
+                            ${result.sequence.map(p => `P${p}`).join(' → ')}
+                        </p>
+                    </div>
+                `;
+            } else {
+                resultHTML += `
+                    <div class="unsafe-sequence">
+                        ✗ System is UNSAFE
+                    </div>
+                    <div class="result-card">
+                        <p>No safe sequence exists. The system could enter a deadlock state.</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('safetyResultContent').innerHTML = resultHTML;
+            document.getElementById('safetyResults').classList.add('show');
+        }
+
+        function runResourceRequest() {
+            clearValidation();
+            const data = readRequestMatrices();
+
+            // Validation
+            if (data.processId < 0 || data.processId >= data.processes) {
+                showValidationError('requestProcessIdError', `Process ID must be 0-${data.processes - 1}`);
+                return;
+            }
+
+            // Validate allocation vs maximum
+            for (let i = 0; i < data.allocation.length; i++) {
+                for (let j = 0; j < data.allocation[i].length; j++) {
+                    if (data.allocation[i][j] > data.maximum[i][j]) {
+                        showValidationError('requestVectorError', `Allocation cannot exceed Maximum`);
+                        return;
+                    }
+                }
+            }
+
+            const algo = new BankersAlgorithm(
+                data.processes,
+                data.resources,
+                data.allocation,
+                data.maximum,
+                data.available
+            );
+
+            const result = algo.canAllocateRequest(data.processId, data.request);
+
+            let resultHTML = `
+                <div class="result-card">
+                    <h4>Request Details</h4>
+                    <div class="state-display">
+                        <strong>Process:</strong> P${data.processId}<br>
+                        <strong>Request Vector:</strong> [${data.request.join(', ')}]<br>
+                        <strong>Need[P${data.processId}]:</strong> [${algo.need[data.processId].join(', ')}]<br>
+                        <strong>Available:</strong> [${data.available.join(', ')}]
+                    </div>
+                </div>
+            `;
+
+            // Validation checks
+            let checks = '';
+            let allChecksPassed = true;
+
+            checks += `<div class="result-card"><h4>Validation Checks</h4>`;
+            
+            // Check Request <= Need
+            let requestLessNeed = true;
+            for (let j = 0; j < data.resources; j++) {
+                if (data.request[j] > algo.need[data.processId][j]) {
+                    requestLessNeed = false;
+                    break;
+                }
+            }
+            if (requestLessNeed) {
+                checks += `<p style="color: #28a745;">✓ Request ≤ Need</p>`;
+            } else {
+                checks += `<p style="color: #dc3545;">✗ Request > Need (Invalid)</p>`;
+                allChecksPassed = false;
+            }
+
+            // Check Request <= Available
+            let requestLessAvail = true;
+            for (let j = 0; j < data.resources; j++) {
+                if (data.request[j] > data.available[j]) {
+                    requestLessAvail = false;
+                    break;
+                }
+            }
+            if (requestLessAvail) {
+                checks += `<p style="color: #28a745;">✓ Request ≤ Available</p>`;
+            } else {
+                checks += `<p style="color: #dc3545;">✗ Request > Available (Insufficient resources)</p>`;
+                allChecksPassed = false;
+            }
+
+            checks += `</div>`;
+            resultHTML += checks;
+
+            if (allChecksPassed) {
+                if (result.can) {
+                    resultHTML += `
+                        <div class="request-result granted">
+                            ✓ REQUEST GRANTED
+                        </div>
+                        <div class="result-card">
+                            <h4>Decision Reason</h4>
+                            <p>${result.reason}</p>
+                        </div>
+                    `;
+                } else {
+                    resultHTML += `
+                        <div class="request-result denied">
+                            ✗ REQUEST DENIED
+                        </div>
+                        <div class="result-card">
+                            <h4>Decision Reason</h4>
+                            <p>${result.reason}</p>
+                        </div>
+                    `;
+                }
+            } else {
+                resultHTML += `
+                    <div class="request-result denied">
+                        ✗ REQUEST INVALID
+                    </div>
+                    <div class="result-card">
+                        <p>The request violates the algorithm constraints.</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('requestResultContent').innerHTML = resultHTML;
+            document.getElementById('requestResults').classList.add('show');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            updateSafetyMatrices();
+        });
+    </script>
+</body>
+</html>
